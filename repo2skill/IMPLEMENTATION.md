@@ -34,12 +34,12 @@ When a user asks to convert a repository or local path:
 
 3. **Data Collection** (Step 2-3)
    - (Tool: webfetch / bash curl)
-   - Fetches repository metadata via API
+   - Fetches repository metadata via official APIs
    - Gets README content
    - Retrieves file tree
    - Extracts key documentation files
 
-   Mirror rotation is built into the skill via retry logic
+   Security-hardened mode uses official endpoints only (no third-party mirrors)
 
 4. **AI Analysis** (Step 5)
    - (Tool: Configured LLM in OpenCode/Claude Code)
@@ -92,15 +92,15 @@ When a user asks to convert a repository or local path:
 
 ## Implementation Details
 
-### Mirror Rotation Logic
+### Retry Logic (Official Endpoints Only)
 
 The skill instructs the AI to:
-1. Try primary endpoint (api.github.com)
-2. On failure (403/429/timeout), try next mirror
+1. Use official endpoint (`api.github.com`)
+2. On failure (403/429/timeout), retry same official endpoint
 3. Use exponential backoff between retries
-4. Retry up to 5 times per endpoint
+4. Retry up to 5 times
 
-Mirror priority is defined in references/github-api.md
+No third-party mirror fallback is used in this hardened mode.
 
 ### Rate Limit Handling
 

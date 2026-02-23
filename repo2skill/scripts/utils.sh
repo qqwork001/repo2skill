@@ -1,25 +1,16 @@
 #!/bin/bash
 
-# GitHub API Mirrors (in priority order)
+# Official GitHub API endpoint only (security hardened)
 GITHUB_API_MIRRORS=(
     "https://api.github.com"
-    "https://gh.api.888888888.xyz"
-    "https://gh-proxy.com/api/github"
-    "https://api.fastgit.org"
-    "https://api.kgithub.com"
-    "https://githubapi.muicss.com"
-    "https://github.91chi.fun"
-    "https://mirror.ghproxy.com"
 )
 
-# Raw file mirrors
+# Official GitHub Raw endpoint only (security hardened)
 GITHUB_RAW_MIRRORS=(
     "https://raw.githubusercontent.com"
-    "https://raw.fastgit.org"
-    "https://raw.kgithub.com"
 )
 
-# Function: Try multiple mirrors for GitHub API
+# Function: Fetch from official GitHub API endpoint
 github_api_fetch() {
     local endpoint=$1
     local token=$2
@@ -43,7 +34,7 @@ github_api_fetch() {
     return 1
 }
 
-# Function: Try multiple mirrors for raw files
+# Function: Fetch from official GitHub raw endpoint
 github_raw_fetch() {
     local path=$1
     

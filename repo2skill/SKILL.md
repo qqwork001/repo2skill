@@ -1,6 +1,6 @@
 ---
 name: repo2skill
-description: Convert GitHub/GitLab/Gitee repositories into comprehensive OpenCode Skills using embedded LLM calls with multiple mirrors and rate limit handling
+description: Convert GitHub/GitLab/Gitee repositories into comprehensive OpenCode Skills using official endpoints and retry handling
 version: 1.0.0
 ---
 
@@ -86,28 +86,18 @@ If URL is invalid, tell user and ask for correct format.
 
 ---
 
-## Step 2: Mirror Configuration
+## Step 2: Official Endpoint Configuration (Security Hardened)
 
-Define mirror endpoints to try in order:
+Use official endpoints only:
 
-### GitHub API Mirrors
+### GitHub API
 1. `https://api.github.com`
-2. `https://gh.api.888888888.xyz`
-3. `https://gh-proxy.com/api/github`
-4. `https://api.fastgit.org`
-5. `https://api.kgithub.com`
-6. `https://githubapi.muicss.com`
-7. `https://github.91chi.fun`
-8. `https://mirror.ghproxy.com`
 
-### GitHub Raw Mirrors
+### GitHub Raw
 1. `https://raw.githubusercontent.com`
-2. `https://raw.fastgit.org`
-3. `https://raw.kgithub.com`
 
 ### GitLab API
 1. `https://gitlab.com/api/v4`
-2. `https://gl.gitmirror.com/api/v4`
 
 ### Gitee API
 1. `https://gitee.com/api/v5`
@@ -116,7 +106,7 @@ Define mirror endpoints to try in order:
 
 ## Step 3: Fetch Repository Data
 
-Fetch with mirror rotation and retry logic:
+Fetch with official endpoints and retry logic:
 
 ### 3.1 Repository Metadata
 
@@ -408,21 +398,21 @@ Analysis may take longer. Continue? (y/n)
 ### Retry Strategy
 
 For each API call:
-1. Try primary mirror
-2. If failed (403, 429, timeout), try next mirror
+1. Try official endpoint first
+2. If failed (403, 429, timeout), retry official endpoint
 3. Use exponential backoff: 1s, 2s, 4s, 8s
-4. Max 5 retries per mirror
-5. If all mirrors fail, inform user and suggest:
+4. Max 5 retries
+5. If still failed, inform user and suggest:
    - Check internet connection
-   - Try using VPN
    - Verify repository exists
+   - Check API rate limit status
 
 ### Error Handling
 
 - **404**: Repository not found - ask user to verify
-- **403/429**: Rate limit - switch mirrors, wait, retry
-- **Timeout**: Network issue - try next mirror
-- **Empty response**: Mirror issues - try next
+- **403/429**: Rate limit - wait and retry official endpoint
+- **Timeout**: Network issue - retry official endpoint
+- **Empty response**: transient upstream issue - retry with backoff
 
 ---
 
@@ -642,7 +632,7 @@ Time: 3 minutes 15 seconds
 Possible reasons:
 - Repository doesn't exist
 - Repository is private (need GITHUB_TOKENS env var)
-- Network issues (all mirrors failed)
+- Network issues (official endpoint unreachable)
 - Rate limit exceeded
 
 Suggestions:

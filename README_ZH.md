@@ -204,26 +204,16 @@ cp -r repo2skill your-project/.opencode/skills/
 ✅ 准备使用!
 ```
 
-### 镜像配置
+### 端点配置（安全加固）
 
-**GitHub API 镜像(优先级顺序):**
+**GitHub API：**
 1. `https://api.github.com` (官方)
-2. `https://gh.api.888888888.xyz`
-3. `https://gh-proxy.com/api/github`
-4. `https://api.fastgit.org`
-5. `https://api.kgithub.com`
-6. `https://githubapi.muicss.com`
-7. `https://github.91chi.fun`
-8. `https://mirror.ghproxy.com`
 
-**GitHub Raw 镜像:**
+**GitHub Raw：**
 1. `https://raw.githubusercontent.com`
-2. `https://raw.fastgit.org`
-3. `https://raw.kgithub.com`
 
-**速率限制处理:**
-- 连续 3 次失败后自动切换镜像
-- 指数退避: 1s, 2s, 4s, 8s
+**速率限制处理：**
+- 对官方端点执行指数退避重试：1s, 2s, 4s, 8s
 - 每个端点最多重试 5 次
 - 30 秒请求超时
 

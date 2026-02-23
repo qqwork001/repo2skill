@@ -77,14 +77,11 @@ X-RateLimit-Reset: 1372700873
 - Authenticated: 5000/hour
 - Search: 30/minute
 
-## Common Mirror Endpoints
+## Recommended Endpoint (Security Hardened)
 
-| Mirror | Base URL | Notes |
-|--------|----------|-------|
+| Endpoint | Base URL | Notes |
+|----------|----------|-------|
 | Official | api.github.com | Best reliability |
-| gh-proxy | gh-proxy.com/api/github | China-optimized |
-| FastGit | api.fastgit.org | Good fallback |
-| kgithub | api.kgithub.com | Another option |
 
 ## curl Examples
 
