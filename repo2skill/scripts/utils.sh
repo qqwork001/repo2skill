@@ -67,29 +67,92 @@ github_raw_fetch() {
 # Function: Extract repo info from URL
 parse_repo_info() {
     local url=$1
-    
+
     # GitHub
     if [[ $url =~ github\.com/([^/]+)/([^/\?#]+) ]]; then
         echo "github ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
         return 0
     fi
-    
+
     # GitLab
     if [[ $url =~ gitlab\.com/([^/]+)/([^/\?#]+) ]]; then
         echo "gitlab ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
         return 0
     fi
-    
+
     # Gitee
     if [[ $url =~ gitee\.com/([^/]+)/([^/\?#]+) ]]; then
         echo "gitee ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
         return 0
     fi
-    
+
     return 1
+}
+
+# Function: Check if input is a local path
+is_local_path() {
+    local input=$1
+
+    # Check if starts with ./ (relative path)
+    if [[ $input =~ ^\./ ]]; then
+        return 0
+    fi
+
+    # Check if starts with / (absolute path)
+    if [[ $input =~ ^/ ]]; then
+        return 0
+    fi
+
+    # Check if starts with ~ (home directory)
+    if [[ $input =~ ^~ ]]; then
+        return 0
+    fi
+
+    # Check if directory exists (relative path)
+    if [ -d "$input" ]; then
+        return 0
+    fi
+
+    # Not a local path
+    return 1
+}
+
+# Function: Parse local repository information
+parse_local_info() {
+    local path=$1
+
+    # Validate directory exists
+    if [ ! -d "$path" ]; then
+        echo "ERROR: Directory not found: $path"
+        return 1
+    fi
+
+    # Get absolute path
+    local abs_path
+    abs_path=$(cd "$path" && pwd 2>/dev/null)
+    if [ -z "$abs_path" ]; then
+        echo "ERROR: Unable to get absolute path for: $path"
+        return 1
+    fi
+
+    # Get repository name (directory name)
+    local repo_name
+    repo_name=$(basename "$abs_path")
+
+    # Get git remote URL if available
+    local git_remote=""
+    if [ -d "$abs_path/.git" ]; then
+        git_remote=$(cd "$abs_path" && git remote get-url origin 2>/dev/null || echo "")
+    fi
+
+    # Format output: type absolute_path repo_name git_remote
+    echo "local ${abs_path} ${repo_name} ${git_remote}"
+    return 0
 }
 
 # Export functions
 export -f github_api_fetch
 export -f github_raw_fetch
 export -f parse_repo_info
+export -f is_local_path
+export -f parse_local_info

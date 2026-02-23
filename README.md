@@ -21,6 +21,7 @@ You found an amazing open-source project and want AI to help you understand and 
 
 - **🤖 AI-Powered Analysis**: Uses your configured LLM in OpenCode/Claude Code to analyze repositories intelligently
 - **🌐 Multi-Platform Support**: Supports GitHub, GitLab, and Gitee - one tool for all
+- **📁 Local Repository Support**: Direct analysis of local project directories - no network required
 - **⚡ Intelligent Mirror Rotation**: Built-in 10+ GitHub mirrors with automatic failover and rate limit handling
 - **📦 Zero Dependencies**: No npm install, no API keys, no external packages - works out of the box
 - **🔄 Batch Conversion**: Convert multiple repositories simultaneously with parallel processing
@@ -60,9 +61,17 @@ Start OpenCode or Claude Code and say:
 帮我把这个仓库转成技能：https://github.com/vercel/next.js
 ```
 
+OR for local projects:
+
+```
+帮我把当前项目转成技能
+
+帮我把这个本地项目转成技能：./my-project
+```
+
 **The skill will automatically:**
-1. ✅ Parse repository URL and detect platform
-2. 🔍 Fetch data from multiple mirror endpoints
+1. ✅ Detect input type (remote URL or local path)
+2. 🔍 Fetch/Extract data (from mirrors or local filesystem)
 3. 📖 Use your configured LLM to analyze the repository
 4. 📝 Generate a complete SKILL.md with 18+ sections
 5. 💾 Ask you where to save the generated skill
@@ -125,6 +134,29 @@ Start OpenCode or Claude Code and say:
 帮我把这个 Gitee 仓库转成技能：https://gitee.com/mindspore/docs
 ```
 
+### Local Repository ✅
+
+**Supported Paths:**
+- `./my-project` (relative path)
+- `/home/user/projects/app` (absolute path)
+- `~/workspace/project` (home directory)
+- `my-project` (if directory exists in current path)
+
+**Features:**
+- Direct filesystem access - no network required
+- 2-3x faster than remote repositories
+- Automatic project type detection (JS, Python, Rust, Go, etc.)
+- Smart metadata inference from config files
+- Git remote URL detection (if git repository)
+
+**Example:**
+```
+帮我把当前项目转成技能
+
+帮我把这个本地项目转成技能：./my-frontend-app
+帮我把这个目录转成技能：/home/user/projects/my-api-server
+```
+
 ---
 
 ## 🛠️ How It Works
@@ -132,32 +164,42 @@ Start OpenCode or Claude Code and say:
 ### Architecture Overview
 
 ```
-Repository URL
+User Input (URL or Local Path)
        ↓
-1. Parse Platform (GitHub/GitLab/Gitee)
+1. Input Detection
+    ├─ Remote URL (github/gitlab/gitee.com) → Remote Flow
+    └─ Local Path (./, /, ~, or directory) → Local Flow
        ↓
-2. Mirror Rotation API Calls
-   - Metadata (stars, forks, language)
-   - README content
-   - File tree structure
-   - Key documentation files
+2a. Remote Repository Flow:
+    - Parse Platform (GitHub/GitLab/Gitee)
+    - Mirror Rotation API Calls
+      · Metadata (stars, forks, language)
+      · README content
+      · File tree structure
+      · Key documentation files
+       ↓
+2b. Local Repository Flow:
+    - Path Validation
+    - File Extraction (README, configs, docs)
+    - Metadata Inference (language, type, deps)
+    - Git Remote Detection (if applicable)
        ↓
 3. AI Analysis (Your Configured LLM)
-   - Project overview and features
-   - Installation guides
-   - Usage examples
-   - API reference
-   - Troubleshooting
+    - Project overview and features
+    - Installation guides
+    - Usage examples
+    - API reference
+    - Troubleshooting
        ↓
 4. Generate SKILL.md
-   - YAML frontmatter
-   - 18+ comprehensive sections
-   - Real-world examples
+    - YAML frontmatter
+    - 18+ comprehensive sections
+    - Real-world examples
        ↓
 5. Save to User-Selected Location
-   - Project local
-   - Global user config
-   - Claude-compatible
+    - Project local
+    - Global user config
+    - Claude-compatible
        ↓
 ✅ Ready to Use!
 ```
@@ -242,6 +284,36 @@ Focused documentation (~200-300 lines) with:
 **Output:**
 Bilingual skill preserving Chinese documentation with English translations.
 
+### Example 5: Local Project (New!)
+
+**Input:**
+```
+帮我把当前项目转成技能
+```
+
+**Output:**
+Comprehensive local project skill analyzing your current directory:
+- Automatic project type detection
+- Installation and development setup
+- Local build and test commands
+- Project-specific architecture documentation
+- **Time**: 10-30s (faster than remote!)
+- **No network required**
+
+**Input:**
+```
+帮我把这个本地项目转成技能：./my-frontend-app
+```
+
+**Output:**
+Complete frontend framework documentation including:
+- Component structure and patterns
+- State management setup
+- Routing and navigation
+- API integration patterns
+- Build and deployment commands
+- Local development workflow
+
 ---
 
 ## 📁 Project Structure
@@ -249,14 +321,14 @@ Bilingual skill preserving Chinese documentation with English translations.
 ```
 repo2skill/
 ├── repo2skill/                       # 🎯 Main Skill Directory (copy this to use)
-│   ├── SKILL.md                      # Core system instructions (397 lines)
-│   ├── IMPLEMENTATION.md             # Technical documentation (165 lines)
+│   ├── SKILL.md                      # Core system instructions (~596 lines, with local support)
+│   ├── IMPLEMENTATION.md             # Technical documentation (~240 lines)
 │   ├── references/                   # API reference documentation
 │   │   ├── github-api.md             # GitHub API quick reference (123 lines)
 │   │   ├── gitlab-api.md             # GitLab API quick reference (114 lines)
 │   │   └── gitee-api.md              # Gitee API quick reference (31 lines)
 │   └── scripts/                      # Utility scripts
-│       └── utils.sh                  # Bash helper functions (95 lines)
+│       └── utils.sh                  # Bash helper functions (~160 lines, with local support)
 ├── README.md                         # This file
 ├── README_EN.md                      # English version
 ├── README_ZH.md                      # Chinese version

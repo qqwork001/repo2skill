@@ -19,29 +19,74 @@ repo2skill/
 
 ### How the Skill Executes
 
-When a user asks to convert a repository:
+When a user asks to convert a repository or local path:
 
-1. **URL Parsing** (Language tool: Regex matching in skill instructions)
+#### Remote Repository Flow
+
+1. **Input Detection** (Step 0)
+   - Distinguishes between remote URL and local path
+   - Validates input format
+
+2. **URL Parsing** (Step 1)
    - Detects platform (github/gitlab/gitee)
    - Extracts owner and repo name
    - Validates URL format
 
-2. **Data Collection** (Tool: webfetch / bash curl)
+3. **Data Collection** (Step 2-3)
+   - (Tool: webfetch / bash curl)
    - Fetches repository metadata via API
    - Gets README content
    - Retrieves file tree
    - Extracts key documentation files
-   
+
    Mirror rotation is built into the skill via retry logic
 
-3. **AI Analysis** (Tool: Configured LLM in OpenCode/Claude Code)
+4. **AI Analysis** (Step 5)
+   - (Tool: Configured LLM in OpenCode/Claude Code)
    - Analyzes README and gathered content
    - Understands project structure
    - Identifies key features
    - Generates comprehensive documentation
 
-4. **Skill Generation** (Tool: write)
+5. **Skill Generation** (Step 6-8)
+   - (Tool: write)
    - Builds YAML frontmatter
+   - Creates markdown sections
+   - Writes SKILL.md to chosen location
+
+#### Local Repository Flow (New)
+
+1. **Input Detection** (Step 0)
+   - Identifies local path input (./, /, ~, or existing directory)
+   - Validates path exists
+
+2. **Path Validation** (Step 3B.1)
+   - Checks directory exists and is readable
+   - Gets absolute path
+   - Extracts project name
+
+3. **File Extraction** (Step 3B.2-3B.6)
+   - (Tools: read, glob, grep, bash)
+   - Finds README files
+   - Locates configuration files (package.json, requirements.txt, etc.)
+   - Extracts documentation
+   - Builds project structure understanding
+
+4. **Metadata Inference** (Step 3B.4)
+   - Detects project language from config files
+   - Extracts description from README
+   - Analyzes dependencies
+   - Identifies project type
+
+5. **AI Analysis** (Step 5)
+   - (Tool: Configured LLM in OpenCode/Claude Code)
+   - Analyzes extracted local files
+   - Understands project structure
+   - Generates comprehensive documentation
+
+6. **Skill Generation** (Step 6-8)
+   - (Tool: write)
+   - Builds YAML frontmatter with local metadata
    - Creates markdown sections
    - Writes SKILL.md to chosen location
 
@@ -74,18 +119,22 @@ The skill does NOT hardcode LLM provider:
 
 Only built-in OpenCode/Claude Code tools are used:
 
-| Tool | Purpose |
-|------|---------|
-| `skill` | Load this skill's instructions |
-| `webfetch` | Fetch API responses |
-| `bash` | Execute curl for fallback API calls |
-| `read` | Read reference documents |
-| `write` | Write generated SKILL.md |
-| Configured LLM | Analyze and generate content |
+| Tool | Purpose | Remote Flow | Local Flow |
+|------|---------|-------------|------------|
+| `skill` | Load this skill's instructions | ✅ | ✅ |
+| `webfetch` | Fetch remote API responses | ✅ | ❌ |
+| `bash` | Execute commands (curl, path operations) | ✅ | ✅ |
+| `read` | Read files from disk | ✅ | ✅ (local files) |
+| `glob` | Find files by pattern | ❌ | ✅ (local discovery) |
+| `grep` | Search content in files | ❌ | ✅ (pattern analysis) |
+| `write` | Write generated SKILL.md | ✅ | ✅ |
+| Configured LLM | Analyze and generate content | ✅ | ✅ |
 
 ## For Users Installing This Skill
 
 ### What Happens When You Use It
+
+#### Remote Repository Example
 
 ```
 User: "帮我把这个仓库转成技能：https://github.com/user/repo"
@@ -93,11 +142,12 @@ User: "帮我把这个仓库转成技能：https://github.com/user/repo"
 
 **AI Process:**
 1. Loads repo2skill skill instructions
-2. Parses URL → detects GitHub, owner=user, repo=repo
-3. Calls webfetch/bash to get repo data from mirrors
-4. Retrieves README, metadata, file tree
-5. Uses configured LLM (Claude/GPT/etc.) to analyze
-6. Generates comprehensive SKILL.md with:
+2. Detects input type → Remote URL (Step 0)
+3. Parses URL → detects GitHub, owner=user, repo=repo (Step 1)
+4. Calls webfetch/bash to get repo data from mirrors (Steps 2-3)
+5. Retrieves README, metadata, file tree
+6. Uses configured LLM (Claude/GPT/etc.) to analyze (Step 5)
+7. Generates comprehensive SKILL.md with:
    - YAML frontmatter
    - Overview and features
    - Installation guide
@@ -105,12 +155,48 @@ User: "帮我把这个仓库转成技能：https://github.com/user/repo"
    - API reference
    - Troubleshooting
    - Resources
-7. Asks user where to save:
+8. Asks user where to save:
    - `./.opencode/skills/repo-name/SKILL.md`
    - `~/.config/opencode/skills/repo-name/SKILL.md`
    - `~/.claude/skills/repo-name/SKILL.md`
-8. Writes the file
-9. Done!
+9. Writes the file
+10. Done!
+
+#### Local Repository Example (New)
+
+```
+User: "帮我把当前项目转成技能"
+     OR
+User: "帮我把这个本地项目转成技能：./my-project"
+```
+
+**AI Process:**
+1. Loads repo2skill skill instructions
+2. Detects input type → Local path (Step 0)
+3. Validates path → exists and is readable (Step 3B.1)
+4. Uses glob/grep/read to extract local files (Step 3B.3):
+   - Finds README files
+   - Locates config files (package.json, requirements.txt, etc.)
+   - Builds project structure understanding
+5. Infers metadata from local files (Step 3B.4):
+   - Detects language from config
+   - Extracts description from README
+   - Analyzes dependencies
+6. Uses configured LLM (Claude/GPT/etc.) to analyze (Step 5)
+7. Generates comprehensive SKILL.md with:
+   - YAML frontmatter (with local metadata)
+   - Overview and features
+   - Installation guide
+   - Usage examples
+   - API reference (if applicable)
+   - Troubleshooting
+   - Resources
+8. Asks user where to save:
+   - `./.opencode/skills/project-name/SKILL.md`
+   - `~/.config/opencode/skills/project-name/SKILL.md`
+   - `~/.claude/skills/project-name/SKILL.md`
+9. Writes the file
+10. Done!
 
 ### Why It Works
 
@@ -141,6 +227,7 @@ If the skill doesn't work:
 
 ## Performance
 
+### Remote Repository
 Expected times:
 - Small repo (< 500 files): 30-60s
 - Medium repo (500-2k files): 1-2min
@@ -152,6 +239,21 @@ Factors affecting speed:
 - README length
 - LLM speed (model, provider)
 - Network connectivity
+
+### Local Repository (New)
+Expected times:
+- Small project (< 500 files): 10-30s (faster, no network)
+- Medium project (500-2k files): 30-60s
+- Large project (2k+ files): 1-3min
+
+Factors affecting speed:
+- File system I/O speed
+- Project size
+- Number of configuration files
+- README length
+- LLM speed (model, provider)
+
+**Advantage**: Local analysis is typically **2-3x faster** than remote (no network latency, no mirror rotation)
 
 ## Security
 
