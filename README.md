@@ -204,26 +204,16 @@ User Input (URL or Local Path)
 ✅ Ready to Use!
 ```
 
-### Mirror Configuration
+### Endpoint Configuration (Security Hardened)
 
-**GitHub API Mirrors (priority order):**
+**GitHub API:**
 1. `https://api.github.com` (official)
-2. `https://gh.api.888888888.xyz`
-3. `https://gh-proxy.com/api/github`
-4. `https://api.fastgit.org`
-5. `https://api.kgithub.com`
-6. `https://githubapi.muicss.com`
-7. `https://github.91chi.fun`
-8. `https://mirror.ghproxy.com`
 
-**GitHub Raw Mirrors:**
+**GitHub Raw:**
 1. `https://raw.githubusercontent.com`
-2. `https://raw.fastgit.org`
-3. `https://raw.kgithub.com`
 
 **Rate Limit Handling:**
-- Automatic mirror switching on 3 consecutive failures
-- Exponential backoff: 1s, 2s, 4s, 8s
+- Retry official endpoint with exponential backoff: 1s, 2s, 4s, 8s
 - Max 5 retries per endpoint
 - 30-second request timeout
 
